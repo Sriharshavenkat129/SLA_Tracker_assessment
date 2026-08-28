@@ -1,0 +1,124 @@
+type Ticket {
+  id: ID!
+  title: String!
+  description: String!
+  priority: Priority!
+  status: TicketStatus!
+  reporter: User!
+  assignee: User
+  createdAt: String!
+  firstResponseAt: String
+  resolvedAt: String
+  sla: SLAInfo!
+  comments: [Comment!]!
+}
+
+type User {
+  id: ID!
+  name: String!
+  email: String!
+  role: UserRole!
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum UserRole {
+  REPORTER
+  AGENT
+}
+
+
+
+type AuthPayload {
+  token: String!
+  user: User!
+}
+
+type Comment {
+  id: ID!
+  content: String!
+  createdAt: String!
+  author: User!
+}
+
+type SLAInfo {
+  firstResponseDueAt: String!
+  resolutionDueAt: String!
+  firstResponseState: SLAState!
+  resolutionState: SLAState!
+  firstResponseRemainingMinutes: Int!
+  resolutionRemainingMinutes: Int!
+}
+
+enum SLAState {
+  ON_TRACK
+  AT_RISK
+  BREACHED
+}
+
+type TicketDashboard {
+  openTickets: Int!
+  inProgressTickets: Int!
+  atRiskTickets: Int!
+  breachedTickets: Int!
+}
+
+type Holiday {
+  id: ID!
+  date: String!
+  name: String!
+}
+
+type TicketConnection {
+  nodes: [Ticket!]!
+  pageInfo: PageInfo!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+enum TicketSortField {
+  CREATED_AT_ASC
+  CREATED_AT_DESC
+  PRIORITY_ASC
+  PRIORITY_DESC
+}
+
+type Query {
+  tickets(
+  status: TicketStatus
+  priority: Priority
+  assigneeId: ID
+  take: Int
+  cursor: String
+  sortBy: TicketSortField
+  ): TicketConnection!
+  ticket(id: ID!): Ticket
+  dashboard: TicketDashboard!
+  users(role: UserRole): [User!]!
+  holidays: [Holiday!]!
+}
+
+type Mutation {
+  createTicket(title: String!, description: String!, priority: Priority!): Ticket!
+  register(name: String!, email: String!, password: String!, role: UserRole!): AuthPayload!
+  login(email: String!, password: String!): AuthPayload!
+  assignTicket(ticketId: ID!, assigneeId: ID!): Ticket!
+  changeTicketStatus(ticketId: ID!, status: TicketStatus!): Ticket!
+  addComment(ticketId: ID!, content: String!): Comment!
+  resolveTicket(ticketId: ID!): Ticket!
+}
